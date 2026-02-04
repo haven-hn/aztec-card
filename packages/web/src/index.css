@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════
+   NEO-BRUTALIST SWISS — Aztec Card Design System
+   Typography as architecture. Zero decoration.
+   ═══════════════════════════════════════════════════════════ */
+
+@theme {
+  --color-bg: #000000;
+  --color-surface: #0A0A0A;
+  --color-surface-raised: #111111;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-active: #FFFF00;
+  --color-accent: #FFFF00;
+  --color-accent-dim: #B3B300;
+  --color-text: #E0E0E0;
+  --color-text-secondary: #666666;
+  --color-text-ghost: #333333;
+  --color-error: #FF006E;
+  --color-success: #FFFF00;
+
+  --font-sans: "Helvetica Neue", "Arial", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-text-ghost); }
+
+/* ── Grid background ──────────────────────────────────── */
+.grid-bg {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent
+    );
+  background-size: calc(100% / 12) 100%;
+}
+
+/* ── Animations ───────────────────────────────────────── */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-enter {
+  animation: enter 150ms ease-out both;
+}
+
+.animate-fade-in {
+  animation: fade-in 150ms ease-out both;
+}
+
+.blink {
+  animation: blink-cursor 1.06s step-end infinite;
+}
+
+/* ── Input styling ────────────────────────────────────── */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--color-border-active);
+}
+
+/* ── Utility ──────────────────────────────────────────── */
+.border-b-default {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.active-left-border {
+  border-left: 2px solid var(--color-border-active);
+}

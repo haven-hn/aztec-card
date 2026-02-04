@@ -1,0 +1,50 @@
+{
+  "name": "@aztec-card/sdk",
+  "version": "0.1.0",
+  "description": "SDK for Aztec Card escrow operations",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@aztec-card/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@aztec/aztec.js": "catalog:",
+    "@aztec/foundation": "catalog:",
+    "@aztec/pxe": "catalog:",
+    "@aztec/test-wallet": "catalog:",
+    "@aztec/wallet-sdk": "catalog:",
+    "@types/bun": "catalog:",
+    "tsup": "^8.5.1"
+  },
+  "peerDependencies": {
+    "typescript": "catalog:",
+    "@aztec/aztec.js": "catalog:",
+    "@aztec/pxe": "catalog:",
+    "@aztec/foundation": "catalog:",
+    "@aztec/stdlib": "catalog:",
+    "@aztec/wallet-sdk": "catalog:"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:unit": "bun test test/unit",
+    "test:integration": "bun test test/integration",
+    "test:integration:user": "bun test test/integration/user-client.integration.test.ts",
+    "test:integration:operator": "bun test test/integration/operator-client.integration.test.ts",
+    "prepublishOnly": "bun run build"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "server",
+  "version": "1.0.50",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "bun run --watch src/index.ts",
+    "setup": "bun run scripts/setup-operator.ts"
+  },
+  "dependencies": {
+    "@aztec-card/contracts": "workspace:*",
+    "@aztec-card/sdk": "workspace:*",
+    "@aztec/accounts": "catalog:",
+    "@aztec/aztec.js": "catalog:",
+    "@aztec/foundation": "catalog:",
+    "@aztec/pxe": "catalog:",
+    "@aztec/test-wallet": "catalog:",
+    "@elysiajs/cors": "latest",
+    "elysia": "latest"
+  },
+  "devDependencies": {
+    "bun-types": "latest"
+  },
+  "module": "src/index.js"
+}
