@@ -23,7 +23,6 @@ cache
 
 pxe-data
 pxe
-.deps
 .idea
 .claude
 CLAUDE.md
