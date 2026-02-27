@@ -6,7 +6,6 @@ use crate::{
         token::expect_private_balance,
     },
 };
-use dep::aztec::oracle::debug_log::{debug_log, debug_log_format};
 use aztec::test::helpers::txe_oracles;
 #[test(should_fail_with = "Assertion failed: Spend limit exceeded!")]
 unconstrained fn test_overspend_limit_1_tx_fail() {
@@ -72,7 +71,6 @@ unconstrained fn test_overspend_limit_2_tx_fail() {
         1,
         current_epoch,
     );
-    debug_log_format("epoch:{0}", [card_escrow::compute_epoch(env)]);
 }
 
 #[test]

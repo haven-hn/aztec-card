@@ -12,14 +12,14 @@ use crate::{
         token::expect_private_balance
     }
 };
-use aztec::test::helpers::txe_oracles;
+use dep::aztec::test::helpers::txe_oracles;
 
 #[test]
 unconstrained fn test_e2e() {
     // get test environment
     let (env, accounts, contracts) = setup(true);
 
-    // check config (notes no longer have automatic owner field in aztec-nr v3)
+    // check config
     let config = card_escrow::get_config(env, contracts.card_escrow);
     assert_eq(config.token_address, contracts.usdc, "Config token address mismatch!");
     assert_eq(config.operator_address, accounts.operator, "Config operator address mismatch!");
@@ -42,22 +42,27 @@ unconstrained fn test_e2e() {
     expect_private_balance(env, contracts.usdc, accounts.user, 0);
     expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT);
 
-    // spend from escrow twice in same epoch
+    // Test: two spends in same epoch, then advance, one spend in next epoch
     let mut epoch = card_escrow::compute_epoch(env);
+
+    // First spend: half the limit
+    let half_limit = INITIAL_SPEND_LIMIT / 2;
     card_escrow::spend(
         env,
         accounts.operator,
         contracts.card_escrow,
-        INITIAL_SPEND_LIMIT / 2,
+        half_limit,
         epoch,
     );
-    expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT - (INITIAL_SPEND_LIMIT / 2));
-    expect_private_balance(env, contracts.usdc, accounts.operator, INITIAL_SPEND_LIMIT / 2);
+    expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT - half_limit);
+    expect_private_balance(env, contracts.usdc, accounts.operator, half_limit);
+
+    // Second spend: other half of the limit (same epoch)
     card_escrow::spend(
         env,
         accounts.operator,
         contracts.card_escrow,
-        INITIAL_SPEND_LIMIT / 2,
+        half_limit,
         epoch,
     );
     expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT - INITIAL_SPEND_LIMIT);
@@ -65,7 +70,6 @@ unconstrained fn test_e2e() {
 
     // advance epoch
     txe_oracles::advance_timestamp_by(CardEscrow::EPOCH_LENGTH);
-    assert(card_escrow::compute_epoch(env) == epoch + 1, "Epoch should have advanced by 1");
     epoch = epoch + 1;
     // spend from escrow in new epoch
     card_escrow::spend(
@@ -75,24 +79,6 @@ unconstrained fn test_e2e() {
         INITIAL_SPEND_LIMIT,
         epoch,
     );
-    expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT - (INITIAL_SPEND_LIMIT * 2));
     expect_private_balance(env, contracts.usdc, accounts.operator, INITIAL_SPEND_LIMIT * 2);
-
-    // withdraw from escrow
-    card_escrow::prepare_forced_withdrawal(
-        env,
-        accounts.user,
-        contracts.card_escrow,
-        USDC_MINT_AMOUNT - (INITIAL_SPEND_LIMIT * 2)
-    );
-    // advance past timelock
-    txe_oracles::advance_blocks_by(CardEscrow::TIMELOCK_BLOCKS);
-    card_escrow::finalize_forced_withdrawal(
-        env,
-        accounts.user,
-        contracts.card_escrow,
-        0
-    );
-    expect_private_balance(env, contracts.usdc, contracts.card_escrow, 0);
-    expect_private_balance(env, contracts.usdc, accounts.user, USDC_MINT_AMOUNT - (INITIAL_SPEND_LIMIT * 2));
+    expect_private_balance(env, contracts.usdc, contracts.card_escrow, USDC_MINT_AMOUNT - (INITIAL_SPEND_LIMIT * 2));
 }

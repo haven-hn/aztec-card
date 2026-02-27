@@ -1,6 +1,6 @@
 use aztec::{
     macros::notes::note,
-    protocol_types::{
+    protocol::{
         address::AztecAddress,
         traits::{Deserialize, Serialize, Packable},
     },
