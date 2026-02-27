@@ -1,6 +1,6 @@
 use token_contract::Token;
 use aztec::{
-    protocol_types::address::AztecAddress,
+    protocol::address::AztecAddress,
     oracle::random::random,
     test::helpers::{
         test_environment::TestEnvironment,

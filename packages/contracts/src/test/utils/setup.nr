@@ -3,12 +3,15 @@ use crate::{
     test::utils::token::mint_to_private,
 };
 use token_contract::Token;
-use aztec::{
-    protocol_types::address::AztecAddress,
+use dep::aztec::{
+    context::PrivateCall,
+    protocol::address::AztecAddress,
     oracle::random::random,
-    test::helpers::test_environment::TestEnvironment,
+    test::helpers::{
+        test_environment::TestEnvironment,
+        txe_oracles,
+    },
 };
-
 // Token metadata
 pub global USDC_NAME: str<31> = "USD Coin\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
 pub global USDC_SYMBOL: str<31> = "USDC\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
@@ -55,7 +58,6 @@ pub unconstrained fn setup(mint: bool) -> (
         external: accounts[3],
         escrow_secret: 0
     };
-
     // deploy contracts
     let usdc = deploy_token_contract(
         &mut env,
@@ -64,7 +66,6 @@ pub unconstrained fn setup(mint: bool) -> (
         USDC_SYMBOL,
         USDC_DECIMALS
     );
-
     let (card_escrow, escrow_secret) = deploy_card_escrow_contract(
         &mut env,
         test_accounts.user,
@@ -130,7 +131,7 @@ pub unconstrained fn deploy_token_contract(
             symbol,
             decimals,
             owner,
-            AztecAddress::zero()
+            AztecAddress::zero(),
         );
     let contract_address = env
         .deploy("../../deps/aztec-standards/@token_contract/Token")
@@ -159,22 +160,37 @@ pub unconstrained fn deploy_card_escrow_contract(
     operator: AztecAddress,
     spend_limit: u128
 ) -> (AztecAddress, Field) {
-    // setup keys for escrow account
     // Safety: random() is used for testing only to generate escrow secret
     let escrow_secret = random();
 
-    // deploy escrow contract
-    let initializer_call_interface = CardEscrow::interface()
+    // Build the initializer call to extract name, selector, and args
+    let initializer_call = CardEscrow::interface()
         .constructor(
             token,
+            user,      // user_address: passed explicitly for scope-expansion deploy
             operator,
             0, // fake pubkeys since this cant be tested in txe
             0, // fake pubkeys since this cant be tested in txe
             spend_limit
         );
-    let contract_address = env
-        .deploy("@aztec_card/CardEscrow")
-        .with_private_initializer(user, initializer_call_interface);
+
+    let name = initializer_call.name;
+    let selector = initializer_call.selector;
+    let args = initializer_call.args;
+
+    // Deploy manually: register the contract with a non-zero secret for key registration
+    // Safety: random() is used as deploy secret for TXE key registration
+    let deploy_secret = random();
+    let instance = txe_oracles::deploy("CardEscrow", name, args, deploy_secret);
+    let contract_address = instance.to_address();
+
+    // Call the initializer with from=contract_address (instead of from=user).
+    // This sets the execution scope to [contract_address], giving the constructor
+    // access to the contract's own keys for Owned<PrivateMutable> initialization.
+    let _ = env.call_private(
+        contract_address,
+        PrivateCall::<_, _, ()>::new(contract_address, selector, name, args)
+    );
 
     (contract_address, escrow_secret)
 }

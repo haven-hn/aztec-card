@@ -1,6 +1,6 @@
 use aztec::{
     oracle::random::random,
-    protocol_types::address::AztecAddress,
+    protocol::address::AztecAddress,
     test::helpers::test_environment::TestEnvironment,
 };
 use crate::{

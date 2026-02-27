@@ -1,6 +1,6 @@
 use aztec::{
     macros::notes::note,
-    protocol_types::traits::{Deserialize, Serialize, Packable},
+    protocol::traits::{Deserialize, Serialize, Packable},
 };
 
 #[derive(Packable)]

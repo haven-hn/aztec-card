@@ -1,6 +1,6 @@
 use aztec::{
     macros::notes::note,
-    protocol_types::traits::{Deserialize, Serialize, Packable},
+    protocol::traits::{Deserialize, Serialize, Packable},
 };
 
 /** Mutable note used to track the amount spent in the current epoch */

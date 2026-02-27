@@ -6,7 +6,6 @@ use crate::{
         token::expect_private_balance,
     },
 };
-use dep::aztec::oracle::debug_log::{debug_log, debug_log_format};
 use aztec::test::helpers::txe_oracles;
 
 #[test(should_fail_with = "Assertion failed: Epoch mismatch!")]
